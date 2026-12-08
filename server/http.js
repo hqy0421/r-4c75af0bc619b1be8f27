@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { createStore } from './store.js';
 import { createLessonStore } from './lesson-store.js';
+import { createTraceStore } from './trace-store.js';
 import { isLessonDesk, lessonRoute } from './lesson-routes.js';
+import { isTraceDesk, traceRoute } from './trace-routes.js';
 import { report } from '../review/report.js';
 import { compareTables, makeTable } from '../exchange/table.js';
 
@@ -29,6 +31,14 @@ for (const name of ['desk', 'view', 'plan', 'results', 'cards', 'rehearsal', 'ma
   staticFiles.set('/web/lesson/' + name + '.js', ['web/lesson/' + name + '.js', 'text/javascript']);
 }
 
+const tracePage = ['index.html', 'trace.css'];
+for (const name of tracePage) {
+  staticFiles.set('/web/trace/' + name, ['web/trace/' + name, name.endsWith('.css') ? 'text/css' : 'text/html']);
+}
+for (const name of ['trace-desk', 'trace-view', 'trace-board']) {
+  staticFiles.set('/web/trace/' + name + '.js', ['web/trace/' + name + '.js', 'text/javascript']);
+}
+
 function json(response, status, payload, headers = {}) {
   response.writeHead(status, {
     'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers,
@@ -51,6 +61,7 @@ async function body(request) {
 export function app(filename = resolve(process.env.CIRCUITFOLIO_DATA || '.circuitfolio/draft.json')) {
   const store = createStore(filename, seed);
   const lessons = createLessonStore(filename, store);
+  const traces = createTraceStore(filename, store);
   return createServer(async (request, response) => {
     const url = new URL(request.url, 'http://local');
     const path = url.pathname;
@@ -63,6 +74,8 @@ export function app(filename = resolve(process.env.CIRCUITFOLIO_DATA || '.circui
         response.end(bytes);
       } else if (isLessonDesk(path)) {
         await lessonRoute(lessons, request, response, url, body, json);
+      } else if (isTraceDesk(path)) {
+        await traceRoute(traces, request, response, url, body, json);
       } else if (method === 'GET' && path === '/api/draft') {
         json(response, 200, store.load());
       } else if (method === 'PUT' && path === '/api/draft') {

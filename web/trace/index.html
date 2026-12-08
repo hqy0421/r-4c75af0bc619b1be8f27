@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CircuitFolio · 接线追踪练习</title>
+  <link rel="stylesheet" href="/web/trace/trace.css">
+  <script type="module" src="/web/trace/trace-desk.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell">
+      <a href="/">CircuitFolio</a>
+      <strong>接线追踪练习</strong>
+      <a href="/web/lesson/index.html" class="end">课堂观察练习</a>
+    </div>
+  </header>
+  <main class="shell">
+    <p id="status" role="status"></p>
+    <section class="card" aria-labelledby="catalog-head">
+      <div class="heading">
+        <h1 id="catalog-head">按真实接线出追踪题</h1>
+        <button id="refresh-catalog" type="button">重读已保存图稿</button>
+      </div>
+      <p id="draft-name"></p>
+      <p>选一对引脚，按图稿里真实的导线、跨页口和等宽总线别名核对。画在一起但没有接点的线不算接通；跨页必须借另一页的端口或别名。</p>
+    </section>
+    <nav id="tabs" aria-label="追踪工位">
+      <button data-view="plan" type="button">出小题</button>
+      <button data-view="answer" type="button">标准答案</button>
+      <button data-view="worksheet" type="button">学生作答与核对</button>
+      <button data-view="archive" type="button">题目档案</button>
+    </nav>
+
+    <section id="plan" class="card pane" data-pane aria-labelledby="plan-head">
+      <h2 id="plan-head">选定引脚对</h2>
+      <form id="trace-form" onsubmit="return false">
+        <label>练习名称 <input id="trace-title" required maxlength="58" placeholder="例如：本页路与借外页路"></label>
+        <label>练习说明 <textarea id="trace-aim" maxlength="380" rows="2"></textarea></label>
+        <div class="heading">
+          <h3>小题（每小题一对真实引脚）</h3>
+          <button id="add-case" type="button">增加小题</button>
+        </div>
+        <div id="case-list"></div>
+        <div class="bar">
+          <button class="primary" id="try-trace" type="button">按真实接线试走</button>
+          <button id="save-trace" type="button">保存到题目档案</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="answer" class="card pane" data-pane hidden aria-labelledby="answer-head">
+      <h2 id="answer-head">标准答案</h2>
+      <p id="key-empty" class="text-low">先在「出小题」里选好引脚对并试走。</p>
+      <div id="key-content" hidden>
+        <div id="answer-key"></div>
+        <article id="record-handoff" hidden>
+          <h3 id="record-title"></h3>
+          <div class="bar downloads">
+            <a id="teacher-sheet">下载教师核对单（含逐段出处）</a>
+            <a id="student-sheet">下载学生空白追踪卷</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="worksheet" class="card pane" data-pane hidden aria-labelledby="worksheet-head">
+      <h2 id="worksheet-head">学生作答与逐段核对</h2>
+      <p id="worksheet-empty" class="text-low">从「题目档案」打开一份题后在此作答。</p>
+      <div id="worksheet-body" hidden>
+        <h3 id="worksheet-title"></h3>
+        <div class="heading">
+          <label>小题 <select id="grade-case"></select></label>
+          <label>图板图页 <select id="board-page"></select></label>
+        </div>
+        <p id="case-prompt"></p>
+        <p id="case-endpoints" class="endpoint-pair"></p>
+        <div class="two-columns proof-body">
+          <figure aria-labelledby="board-caption">
+            <figcaption id="board-caption">图页（点引脚可填入证据）</figcaption>
+            <svg id="trace-board" viewBox="0 0 820 460" role="img"></svg>
+          </figure>
+          <div class="context">
+            <h4>你的判断</h4>
+            <div id="route-choice" class="route-choice"></div>
+            <p id="evidence-help" class="text-low"></p>
+            <div id="evidence-list"></div>
+            <button id="add-edge" type="button">添加证据段</button>
+            <div id="evidence-feedback"></div>
+          </div>
+        </div>
+        <div class="bar">
+          <button class="primary" id="grade-submit" type="button">提交并按真实接线核对</button>
+        </div>
+        <h3>核对结果</h3>
+        <p id="grade-score"></p>
+        <div id="grade-result"></div>
+        <a id="grade-csv" hidden>下载评分明细 CSV</a>
+      </div>
+    </section>
+
+    <section id="archive" class="card pane" data-pane hidden aria-labelledby="archive-head">
+      <div class="heading">
+        <h2 id="archive-head">题目档案</h2>
+        <button id="refresh-records" type="button">刷新清单</button>
+      </div>
+      <div id="archive-list"></div>
+    </section>
+  </main>
+</body>
+</html>
